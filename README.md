@@ -37,6 +37,7 @@ Campos pedidos:
 |------------------|:-----------:|---------------------------------------------------------------|
 | Nome             | sim         | não pode ficar vazio                                          |
 | CPF              | sim         | dígitos verificadores validados; aceita com ou sem pontuação |
+| RG               | não         | formato livre (varia por estado); precisa conter números     |
 | Cargo            | sim         | não pode ficar vazio                                          |
 | Departamento     | sim         | não pode ficar vazio                                          |
 | Salário          | sim         | formato brasileiro (ex.: `3.500,00`); não pode ser negativo   |
@@ -53,7 +54,9 @@ Um CPF que já está cadastrado é recusado.
 
 ### Listagem
 
-Mostra todos os funcionários em ordem alfabética, com salário em reais (`R$ 3.500,00`) e CPF formatado (`000.000.000-00`).
+Mostra todos os funcionários em ordem alfabética, com salário em reais (`R$ 3.500,00`), CPF formatado (`000.000.000-00`) e RG.
+
+Bancos criados por versões anteriores ganham a coluna `rg` automaticamente ao abrir o programa.
 
 ## Estrutura do projeto
 
@@ -79,6 +82,7 @@ repo = RepositorioFuncionarios("funcionarios.db")
 repo.cadastrar(Funcionario(
     nome="Maria Silva",
     cpf="529.982.247-25",
+    rg="12.345.678-9",
     cargo="Analista",
     departamento="TI",
     salario=5000.0,

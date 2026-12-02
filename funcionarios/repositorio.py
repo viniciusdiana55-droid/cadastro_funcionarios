@@ -13,7 +13,8 @@ CREATE TABLE IF NOT EXISTS funcionarios (
     departamento  TEXT NOT NULL,
     salario       REAL NOT NULL,
     data_admissao TEXT NOT NULL,
-    email         TEXT
+    email         TEXT,
+    rg            TEXT
 );
 """
 
@@ -23,7 +24,14 @@ class RepositorioFuncionarios:
         self.conn = sqlite3.connect(caminho_db)
         self.conn.row_factory = sqlite3.Row
         self.conn.execute(SCHEMA)
+        self._migrar()
         self.conn.commit()
+
+    def _migrar(self) -> None:
+        """Adiciona colunas novas a bancos criados por versões anteriores."""
+        colunas = {r["name"] for r in self.conn.execute("PRAGMA table_info(funcionarios)")}
+        if "rg" not in colunas:
+            self.conn.execute("ALTER TABLE funcionarios ADD COLUMN rg TEXT")
 
     def fechar(self) -> None:
         self.conn.close()
@@ -33,10 +41,10 @@ class RepositorioFuncionarios:
         try:
             cur = self.conn.execute(
                 """INSERT INTO funcionarios
-                   (nome, cpf, cargo, departamento, salario, data_admissao, email)
-                   VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                   (nome, cpf, cargo, departamento, salario, data_admissao, email, rg)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
                 (f.nome, f.cpf, f.cargo, f.departamento, f.salario,
-                 f.data_admissao.isoformat(), f.email),
+                 f.data_admissao.isoformat(), f.email, f.rg),
             )
         except sqlite3.IntegrityError:
             raise ValueError(f"Já existe um funcionário com o CPF {f.cpf_formatado}.")
@@ -81,4 +89,5 @@ class RepositorioFuncionarios:
             salario=row["salario"],
             data_admissao=date.fromisoformat(row["data_admissao"]),
             email=row["email"] or "",
+            rg=row["rg"] or "",
         )

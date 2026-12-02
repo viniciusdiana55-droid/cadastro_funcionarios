@@ -33,10 +33,10 @@ def exibir(funcionarios: List[Funcionario]) -> None:
     if not funcionarios:
         print("\nNenhum funcionário encontrado.")
         return
-    print(f"\n{'ID':>4}  {'Nome':<28} {'CPF':<15} {'Cargo':<20} {'Departamento':<16} {'Salário':>14}  Admissão")
-    print("-" * 115)
+    print(f"\n{'ID':>4}  {'Nome':<28} {'CPF':<15} {'RG':<14} {'Cargo':<20} {'Departamento':<16} {'Salário':>14}  Admissão")
+    print("-" * 130)
     for f in funcionarios:
-        print(f"{f.id:>4}  {f.nome[:28]:<28} {f.cpf_formatado:<15} {f.cargo[:20]:<20} "
+        print(f"{f.id:>4}  {f.nome[:28]:<28} {f.cpf_formatado:<15} {f.rg[:14]:<14} {f.cargo[:20]:<20} "
               f"{f.departamento[:16]:<16} {formatar_moeda(f.salario):>14}  {f.data_admissao:%d/%m/%Y}")
     print(f"\nTotal: {len(funcionarios)} funcionário(s).")
 
@@ -47,6 +47,7 @@ def cadastrar(repo: RepositorioFuncionarios) -> None:
         f = Funcionario(
             nome=input("Nome: "),
             cpf=input("CPF: "),
+            rg=input("RG (opcional): "),
             cargo=input("Cargo: "),
             departamento=input("Departamento: "),
             salario=ler_salario("Salário (ex: 3500,00): "),
