@@ -1,3 +1,6 @@
+import os
+import sqlite3
+import tempfile
 import unittest
 from datetime import date
 
@@ -23,6 +26,15 @@ class TestModelo(unittest.TestCase):
             novo(salario=-1)
         with self.assertRaises(ValueError):
             novo(cpf="123")
+
+    def test_rg(self):
+        f = Funcionario(nome="Ana", cpf="529.982.247-25", cargo="Analista", departamento="TI",
+                        salario=1.0, data_admissao=date(2024, 3, 1), rg="  12.345.678-x ")
+        self.assertEqual(f.rg, "12.345.678-X")
+        self.assertEqual(novo().rg, "")
+        with self.assertRaises(ValueError):
+            Funcionario(nome="Ana", cpf="529.982.247-25", cargo="Analista", departamento="TI",
+                        salario=1.0, data_admissao=date(2024, 3, 1), rg="abc")
 
     def test_cpf_formatado(self):
         self.assertEqual(novo().cpf_formatado, "529.982.247-25")
@@ -55,9 +67,41 @@ class TestRepositorio(unittest.TestCase):
         nomes = [f.nome for f in self.repo.buscar(nome="ana")]
         self.assertEqual(nomes, ["Ana Souza", "Carla Ana Dias"])
 
+    def test_rg_persistido(self):
+        f = novo(nome="Diego", cpf="111.444.777-35")
+        f.rg = "MG-12.345.678"
+        self.repo.cadastrar(f)
+        self.assertEqual(self.repo.buscar_por_cpf("11144477735").rg, "MG-12.345.678")
+        self.assertEqual(self.repo.buscar_por_id(1).rg, "")
+
     def test_busca_combinada(self):
         r = self.repo.buscar(cargo="analista", departamento="rh")
         self.assertEqual([f.nome for f in r], ["Carla Ana Dias"])
+
+
+class TestMigracao(unittest.TestCase):
+    def test_banco_antigo_ganha_coluna_rg(self):
+        with tempfile.TemporaryDirectory() as d:
+            caminho = os.path.join(d, "antigo.db")
+            conn = sqlite3.connect(caminho)
+            conn.execute("""CREATE TABLE funcionarios (
+                id INTEGER PRIMARY KEY AUTOINCREMENT, nome TEXT NOT NULL,
+                cpf TEXT NOT NULL UNIQUE, cargo TEXT NOT NULL, departamento TEXT NOT NULL,
+                salario REAL NOT NULL, data_admissao TEXT NOT NULL, email TEXT)""")
+            conn.execute("INSERT INTO funcionarios (nome, cpf, cargo, departamento, salario, data_admissao, email) "
+                         "VALUES ('Ana', '52998224725', 'Analista', 'TI', 5000, '2024-03-01', '')")
+            conn.commit()
+            conn.close()
+
+            repo = RepositorioFuncionarios(caminho)
+            try:
+                self.assertEqual(repo.buscar_por_id(1).rg, "")
+                f = novo(nome="Bruno", cpf="168.995.350-09")
+                f.rg = "1234567"
+                repo.cadastrar(f)
+                self.assertEqual(repo.buscar_por_cpf("16899535009").rg, "1234567")
+            finally:
+                repo.fechar()
 
 
 if __name__ == "__main__":

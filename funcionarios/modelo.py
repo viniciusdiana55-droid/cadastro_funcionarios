@@ -12,6 +12,7 @@ class Funcionario:
     salario: float
     data_admissao: date
     email: str = ""
+    rg: str = ""
     id: Optional[int] = None
 
     def __post_init__(self) -> None:
@@ -20,6 +21,7 @@ class Funcionario:
         self.cargo = self.cargo.strip()
         self.departamento = self.departamento.strip()
         self.email = self.email.strip()
+        self.rg = self.rg.strip().upper()
         self.validar()
 
     def validar(self) -> None:
@@ -35,6 +37,8 @@ class Funcionario:
             raise ValueError("O salário não pode ser negativo.")
         if self.email and ("@" not in self.email or "." not in self.email.split("@")[-1]):
             raise ValueError("E-mail inválido.")
+        if self.rg and not any(c.isdigit() for c in self.rg):
+            raise ValueError("RG inválido.")
 
     @property
     def cpf_formatado(self) -> str:
